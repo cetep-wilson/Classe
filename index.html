@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Diário CETEP/LNAB — Turmas</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#fff; --primary:#0b5fa5; --accent:#2e90d4; --muted:#6b7280;
+  --ok:#27ae60; --warn:#c98f00; --danger:#e74c3c; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:#111}
+.header{background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.brand .logo{font-size:22px}
+.top-icons{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{background:transparent;border:0;color:#fff;padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700}
+.icon-btn span{font-weight:700}
+
+/* layout */
+.container{max-width:1100px;margin:18px auto;padding:14px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 20px rgba(0,0,0,.06);padding:16px}
+
+/* auth */
+.auth-tabs{display:flex;gap:8px;margin-bottom:12px}
+.auth-tab{padding:10px 14px;border-radius:10px;background:#fff;border:1px solid #e6eef8;cursor:pointer;font-weight:800}
+.auth-tab.active{background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;border-color:transparent}
+.row{display:flex;gap:8px}
+.col{flex:1}
+.input{width:100%;padding:10px;border-radius:8px;border:1px solid #dfe7ef}
+.btn{background:var(--primary);color:#fff;padding:10px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:800}
+.btn.small{padding:6px 8px;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid #dfe7ef;color:var(--primary);font-weight:700}
+.btn.danger{background:var(--danger)}
+
+/* dashboard */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{padding:8px 12px;border-radius:8px;background:var(--primary);color:#fff;border:0;cursor:pointer;font-weight:800}
+.tab.active{background:var(--accent)}
+.section{display:none}
+.section.active{display:block}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+
+/* turma card */
+.turma-card{background:#f8fbff;padding:12px;border-radius:10px;border:1px solid #e8f0fb;display:flex;justify-content:space-between;align-items:center}
+.turma-card .left{font-weight:800}
+
+/* turma detail */
+.detail-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.alunos-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.aluno-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fff;border-radius:8px;border:1px solid #eef5fb}
+
+/* presenca */
+.pres-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fff;border-radius:8px;border:1px solid #eef5fb}
+.pres-row + .pres-row{margin-top:8px}
+.checkbox{transform:scale(1.05)}
+
+/* notas table */
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+.table th,.table td{border:1px solid #e6eef8;padding:8px;text-align:center}
+.table th{background:var(--accent);color:#fff}
+
+/* recovery */
+.recovery-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fff;border-radius:8px;border:1px solid #eef5fb}
+.recovery-row + .recovery-row{margin-top:8px}
+
+/* responsive */
+@media(max-width:800px){
+  .row{flex-direction:column}
+  .top-icons .icon-btn span{display:none}
+  .container{padding:10px}
+}
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">📘</div><div>Diário CETEP/LNAB</div></div>
+    <div class="top-icons" id="topIcons" aria-hidden="true"></div>
+  </div>
+
+  <div class="container">
+    <!-- AUTH -->
+    <div id="authCard" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="auth-tabs" role="tablist">
+          <button id="tabLogin" class="auth-tab active">🔐 Login</button>
+          <button id="tabRegister" class="auth-tab">👨‍🏫 Cadastrar Professor</button>
+        </div>
+        <div style="font-size:13px;color:var(--muted)">Admin padrão: <strong>admin</strong> / <strong>1234</strong></div>
+      </div>
+
+      <!-- login -->
+      <div id="loginForm" style="margin-top:12px">
+        <div class="row" style="align-items:center">
+          <input id="loginUser" class="input col" placeholder="Usuário">
+          <input id="loginPass" class="input col" type="password" placeholder="Senha">
+          <button id="btnLogin" class="btn">Entrar</button>
+        </div>
+        <p id="loginMsg" style="color:var(--danger);margin-top:8px"></p>
+      </div>
+
+      <!-- register -->
+      <div id="registerForm" style="margin-top:12px;display:none">
+        <div class="row">
+          <input id="regUser" class="input col" placeholder="Novo usuário">
+          <input id="regPass" class="input col" type="password" placeholder="Senha">
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div style="font-weight:800">Dias permitidos:</div>
+          <label><input type="checkbox" class="dayChk" value="1"> Seg</label>
+          <label><input type="checkbox" class="dayChk" value="2"> Ter</label>
+          <label><input type="checkbox" class="dayChk" value="3"> Qua</label>
+          <label><input type="checkbox" class="dayChk" value="4"> Qui</label>
+          <label><input type="checkbox" class="dayChk" value="5"> Sex</label>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button id="btnRegister" class="btn">➕ Cadastrar Professor</button>
+          <button id="btnClearReg" class="btn ghost">Limpar</button>
+        </div>
+        <p id="regMsg" style="color:var(--ok);margin-top:8px"></p>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none;margin-top:14px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-section="minhas">📋 Minhas Turmas</button>
+            <button class="tab" data-section="turma">📁 Abrir Turma</button>
+            <button class="tab" data-section="presenca">✅ Presença</button>
+            <button class="tab" data-section="notas">🧮 Notas</button>
+            <button class="tab" data-section="recuperacao">🔁 Recuperação</button>
+            <button class="tab" data-section="professores" id="profTab" style="display:none">👨‍🏫 Professores</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="btnExport" class="btn small">📥 Exportar CSV</button>
+            <button id="btnLogout" class="btn small btn.danger">🚪 Sair</button>
+          </div>
+        </div>
+
+        <!-- minhas turmas + criar -->
+        <section id="sec-minhas" class="section active" style="margin-top:12px">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="newTurma" class="input" placeholder="Nome da nova turma (ex: 1ºA)">
+            <button id="createTurma" class="btn">➕ Criar Turma</button>
+          </div>
+          <div id="myTurmas" class="list" style="margin-top:12px"></div>
+          <div style="margin-top:8px;color:var(--muted)">Clique em uma turma para abrir somente ela.</div>
+        </section>
+
+        <!-- abrir turma: quando professor seleciona a turma -->
+        <section id="sec-turma" class="section" style="margin-top:12px;display:none">
+          <div id="turmaHeader" class="detail-header"></div>
+
+          <!-- dentro da turma: cadastro/alunos -->
+          <div style="margin-top:12px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="alunoNome" class="input" placeholder="Nome do aluno">
+              <button id="addAluno" class="btn">➕ Adicionar Aluno</button>
+              <button id="reorderAlunos" class="btn small">🔢 Numerar Alunos</button>
+            </div>
+            <div id="alunosArea" class="alunos-list"></div>
+          </div>
+        </section>
+
+        <!-- presença (aplica para turma aberta) -->
+        <section id="sec-presenca" class="section" style="margin-top:12px;display:none">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div id="turmaSelLabel" style="font-weight:800"></div>
+            <input id="datePres" type="date" class="input" style="width:auto">
+            <div id="infoPres" style="font-weight:700;margin-left:6px"></div>
+          </div>
+          <div id="avisoPres" style="color:var(--danger);margin-top:8px;display:none"></div>
+          <div id="listaPresenca" style="margin-top:12px"></div>
+          <div id="statsPres" style="margin-top:10px;font-weight:700"></div>
+        </section>
+
+        <!-- notas (aplica para turma aberta) -->
+        <section id="sec-notas" class="section" style="margin-top:12px;display:none">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div id="turmaNotasLabel" style="font-weight:800"></div>
+            <button id="btnAtualizarNotas" class="btn small">🔄 Atualizar</button>
+          </div>
+          <div id="tabelaNotas" style="margin-top:12px"></div>
+        </section>
+
+        <!-- recuperacao (aplica para turma aberta) -->
+        <section id="sec-recuperacao" class="section" style="margin-top:12px;display:none">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div id="turmaRecLabel" style="font-weight:800"></div>
+            <button id="btnAtualizarRec" class="btn small">🔄 Atualizar</button>
+          </div>
+          <div id="listaRec" style="margin-top:12px"></div>
+        </section>
+
+        <!-- professors (admin) -->
+        <section id="sec-professores" class="section" style="margin-top:12px;display:none">
+          <h4>Professores cadastrados</h4>
+          <div id="listaProfessores" class="list"></div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/* ---------- storage keys ---------- */
+const LS_PROFS = "diario_profs_v_final";
+const LS_TURMAS = "diario_turmas_v_final";
+const LS_LOGS = "diario_logs_v_final";
+
+/* safe LS */
+function readLS(k, fallback){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }catch(e){ console.warn(e); return fallback; } }
+function writeLS(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn(e); } }
+
+/* initial data */
+let professores = readLS(LS_PROFS, { admin: { senha: "1234", dias: [2,4] } });
+let turmas = readLS(LS_TURMAS, {});
+let logs_por_professor = readLS(LS_LOGS, {});
+let currentUser = null;
+let currentDias = [];
+let currentTurma = null; // nome da turma selecionada
+
+/* helpers */
+function uid(){ return Date.now().toString(36); }
+function weekdayName(n){ return ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][n]; }
+function formatDate(d){ const dd = String(d.getDate()).padStart(2,"0"); const mm = String(d.getMonth()+1).padStart(2,"0"); return `${dd}/${mm}/${d.getFullYear()}`; }
+
+/* AUTH UI */
+const tabLogin = document.getElementById("tabLogin"), tabRegister = document.getElementById("tabRegister");
+tabLogin.onclick = ()=>{ tabLogin.classList.add("active"); tabRegister.classList.remove("active"); document.getElementById("loginForm").style.display="block"; document.getElementById("registerForm").style.display="none"; }
+tabRegister.onclick = ()=>{ tabRegister.classList.add("active"); tabLogin.classList.remove("active"); document.getElementById("loginForm").style.display="none"; document.getElementById("registerForm").style.display="block"; }
+
+/* REGISTER */
+document.getElementById("btnRegister").onclick = ()=>{
+  const user = document.getElementById("regUser").value.trim();
+  const pass = document.getElementById("regPass").value.trim();
+  const days = Array.from(document.querySelectorAll(".dayChk:checked")).map(c=>parseInt(c.value));
+  const regMsg = document.getElementById("regMsg");
+  regMsg.textContent = "";
+  if(!user || !pass){ regMsg.style.color="var(--danger)"; regMsg.textContent="Preencha usuário e senha."; return; }
+  if(professores[user]){ regMsg.style.color="var(--danger)"; regMsg.textContent="Usuário já existe."; return; }
+  professores[user] = { senha: pass, dias };
+  writeLS(LS_PROFS, professores);
+  regMsg.style.color="var(--ok)"; regMsg.textContent="Professor cadastrado.";
+  document.getElementById("regUser").value=""; document.getElementById("regPass").value=""; document.querySelectorAll(".dayChk").forEach(c=>c.checked=false);
+  setTimeout(()=> regMsg.textContent="", 2000);
+};
+
+/* LOGIN */
+document.getElementById("btnLogin").onclick = ()=>{
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value.trim();
+  const loginMsg = document.getElementById("loginMsg");
+  loginMsg.textContent = "";
+  if(!u || !p){ loginMsg.textContent = "Preencha usuário e senha."; return; }
+  if(!professores[u] || professores[u].senha !== p){ loginMsg.textContent = "Usuário ou senha inválido."; return; }
+  currentUser = u;
+  currentDias = (professores[u].dias || []).slice();
+  openDashboard();
+};
+
+/* open dashboard */
+function openDashboard(){
+  document.getElementById("authCard").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  buildTopIcons();
+  if(currentUser === "admin"){ document.getElementById("profTab").style.display="inline-flex"; document.getElementById("sec-professores").style.display="block"; }
+  else { document.getElementById("profTab").style.display="none"; document.getElementById("sec-professores").style.display="none"; }
+  setupTabs();
+  refreshMyTurmas();
+  populateSelects();
+}
+
+/* top icons */
+function buildTopIcons(){
+  const top = document.getElementById("topIcons"); top.innerHTML = "";
+  const icons = [
+    {id:"icoMinhas", text:"📋", title:"Minhas Turmas"},
+    {id:"icoAbrir", text:"📁", title:"Abrir Turma"},
+    {id:"icoPres", text:"✅", title:"Presença"},
+    {id:"icoNotas", text:"🧮", title:"Notas"},
+    {id:"icoRec", text:"🔁", title:"Recuperação"}
+  ];
+  icons.forEach(ic=>{
+    const b = document.createElement("button"); b.className="icon-btn"; b.id=ic.id; b.innerHTML=`${ic.text} <span>${ic.title}</span>`;
+    top.appendChild(b);
+  });
+  document.getElementById("icoMinhas").onclick = ()=> document.querySelector('.tab[data-section="minhas"]').click();
+  document.getElementById("icoAbrir").onclick = ()=> document.querySelector('.tab[data-section="turma"]').click();
+  document.getElementById("icoPres").onclick = ()=> document.querySelector('.tab[data-section="presenca"]').click();
+  document.getElementById("icoNotas").onclick = ()=> document.querySelector('.tab[data-section="notas"]').click();
+  document.getElementById("icoRec").onclick = ()=> document.querySelector('.tab[data-section="recuperacao"]').click();
+}
+
+/* tabs */
+function setupTabs(){
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.onclick = ()=>{
+      document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+      document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+      t.classList.add("active");
+      document.getElementById("sec-" + t.dataset.section).classList.add("active");
+      // when switching to turma-specific tabs, ensure a turma is opened
+      if(["presenca","notas","recuperacao","turma"].includes(t.dataset.section) && !currentTurma){
+        alert("Abra uma turma primeiro (Minhas Turmas)."); document.querySelector('.tab[data-section="minhas"]').click(); return;
+      }
+      if(t.dataset.section === "presenca") renderPresenca();
+      if(t.dataset.section === "notas") renderNotas();
+      if(t.dataset.section === "recuperacao") renderRecuperacao();
+      if(t.dataset.section === "professores") renderProfessores();
+    };
+  });
+  document.getElementById("btnLogout").onclick = ()=> {
+    currentUser = null; currentDias = []; currentTurma = null;
+    document.getElementById("dashboard").style.display="none"; document.getElementById("authCard").style.display="block";
+    document.getElementById("loginUser").value=""; document.getElementById("loginPass").value="";
+  };
+}
+
+/* ---------- My turmas (list and create) ---------- */
+document.getElementById("createTurma").onclick = ()=>{
+  const nome = document.getElementById("newTurma").value.trim();
+  if(!nome) return alert("Digite o nome da turma.");
+  if(turmas[nome]) return alert("Já existe turma com esse nome.");
+  turmas[nome] = { prof: currentUser, alunos: [], presencas: {}, notas: {}, rec: {} };
+  writeLS(LS_TURMAS, turmas);
+  document.getElementById("newTurma").value = "";
+  refreshMyTurmas();
+  populateSelects();
+};
+
+function refreshMyTurmas(){
+  const area = document.getElementById("myTurmas"); area.innerHTML = "";
+  Object.keys(turmas).forEach(t => {
+    if(turmas[t].prof !== currentUser && currentUser !== "admin") return;
+    const card = document.createElement("div"); card.className="turma-card";
+    const left = document.createElement("div"); left.className="left"; left.textContent = t;
+    const right = document.createElement("div");
+    const btnOpen = document.createElement("button"); btnOpen.className="btn small"; btnOpen.textContent="Abrir"; btnOpen.onclick = ()=> openTurma(t);
+    const btnEdit = document.createElement("button"); btnEdit.className="btn small"; btnEdit.textContent="Editar"; btnEdit.style.marginLeft="8px"; btnEdit.onclick = ()=> openTurma(t);
+    right.appendChild(btnOpen); right.appendChild(btnEdit);
+    card.appendChild(left); card.appendChild(right);
+    area.appendChild(card);
+  });
+}
+
+/* ---------- Open a turma (make it current and show details) ---------- */
+function openTurma(turmaName){
+  if(!turmas[turmaName]) return alert("Turma não encontrada.");
+  // only owner or admin can open
+  if(turmas[turmaName].prof !== currentUser && currentUser !== "admin") { alert("Você não tem permissão para abrir essa turma."); return; }
+  currentTurma = turmaName;
+  // switch to turma section
+  document.querySelector('.tab[data-section="turma"]').click();
+  // fill header: name + buttons
+  const header = document.getElementById("turmaHeader"); header.innerHTML = "";
+  const left = document.createElement("div"); left.innerHTML = `<h3>${turmaName}</h3><div style="font-size:13px;color:var(--muted)">Professor: ${turmas[turmaName].prof}</div>`;
+  const right = document.createElement("div");
+  const btnBack = document.createElement("button"); btnBack.className="btn small"; btnBack.textContent="← Voltar"; btnBack.onclick = ()=> { currentTurma = null; document.querySelector('.tab[data-section="minhas"]').click(); };
+  const btnExport = document.createElement("button"); btnExport.className="btn small"; btnExport.textContent="📥 Exportar Turma"; btnExport.style.marginLeft="8px"; btnExport.onclick = ()=> exportTurmaCSV(turmaName);
+  right.appendChild(btnBack); right.appendChild(btnExport);
+  header.appendChild(left); header.appendChild(right);
+
+  // show current turma data in other sections labels
+  document.getElementById("turmaSelLabel").textContent = `Turma: ${turmaName}`;
+  document.getElementById("turmaNotasLabel").textContent = `Turma: ${turmaName}`;
+  document.getElementById("turmaRecLabel").textContent = `Turma: ${turmaName}`;
+
+  // render aluno list in turma detail
+  renderTurmaAlunos(turmaName);
+
+  // ensure other turma-specific sections updated
+  populateSelects();
+  renderNotas();
+  renderRecuperacao();
+  renderPresenca();
+}
+
+/* ---------- render turma alunos (with numbering and edit) ---------- */
+function renderTurmaAlunos(turmaName){
+  const area = document.getElementById("alunosArea"); area.innerHTML = "";
+  const turma = turmas[turmaName];
+  if(!turma) return;
+  if(!turma.alunos || turma.alunos.length === 0){ area.textContent = "Nenhum aluno
